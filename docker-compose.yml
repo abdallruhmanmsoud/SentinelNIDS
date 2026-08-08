@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.14.0
+    container_name: sentinelnids-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    volumes:
+      - esdata:/usr/share/elasticsearch/data
+    networks:
+      - sentinel-net
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.14.0
+    container_name: sentinelnids-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - sentinel-net
+
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:8.14.0
+    container_name: sentinelnids-filebeat
+    user: root
+    command: filebeat -e --strict.perms=false
+    volumes:
+      - ./config/filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      - ./logs:/var/log/suricata:ro
+    depends_on:
+      - elasticsearch
+    networks:
+      - sentinel-net
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sentinelnids-dashboard
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - ELASTICSEARCH_ENABLED=true
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - SURICATA_EVE_LOG_PATH=/app/logs/eve.json
+      - SURICATA_RULES_PATH=/app/rules/custom.rules
+    volumes:
+      - ./logs:/app/logs
+      - ./rules:/app/rules
+    depends_on:
+      - elasticsearch
+    networks:
+      - sentinel-net
+
+networks:
+  sentinel-net:
+    driver: bridge
+
+volumes:
+  esdata:
+    driver: local

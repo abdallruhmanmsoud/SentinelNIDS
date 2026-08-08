@@ -1,0 +1,26 @@
+filebeat.inputs:
+- type: filestream
+  id: suricata-eve-log
+  enabled: true
+  paths:
+    - /var/log/suricata/eve.json
+    - /app/logs/eve.json
+  parsers:
+    - ndjson:
+        target: ""
+        add_error_key: true
+
+processors:
+  - add_fields:
+      target: observer
+      fields:
+        type: suricata
+        product: SentinelNIDS
+
+output.elasticsearch:
+  hosts: ["http://elasticsearch:9200"]
+  index: "sentinelnids-alerts-%{+yyyy.MM.dd}"
+
+setup.template.name: "sentinelnids-alerts"
+setup.template.pattern: "sentinelnids-alerts-*"
+setup.ilm.enabled: false

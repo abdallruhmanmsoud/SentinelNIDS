@@ -1,0 +1,82 @@
+{
+  "class_mappings": {
+    "network-scan": {
+      "tactic": "Reconnaissance",
+      "technique_id": "T1595",
+      "technique_name": "Active Scanning",
+      "description": "Adversaries may execute active reconnaissance scans to gather victim infrastructure info.",
+      "remediation": "Block scanning source IPs at firewall, implement rate limiting, and deploy honeypots."
+    },
+    "attempted-recon": {
+      "tactic": "Discovery",
+      "technique_id": "T1046",
+      "technique_name": "Network Service Discovery",
+      "description": "Adversaries may attempt to get a listing of services running on target remote hosts.",
+      "remediation": "Disable unused listening ports, isolate sensitive internal subnets, use network segmentation."
+    },
+    "suspicious-login": {
+      "tactic": "Credential Access",
+      "technique_id": "T1110",
+      "technique_name": "Brute Force",
+      "description": "Adversaries may use brute force techniques to gain access to valid user accounts.",
+      "remediation": "Enforce strong password policies, account lockout after failed attempts, and multi-factor authentication."
+    },
+    "web-application-activity": {
+      "tactic": "Reconnaissance",
+      "technique_id": "T1593",
+      "technique_name": "Search Open Technical Databases",
+      "description": "Adversaries search web applications for directory structures and admin panels.",
+      "remediation": "Restrict access to management interfaces via IP whitelist or VPN only."
+    },
+    "web-application-attack": {
+      "tactic": "Initial Access",
+      "technique_id": "T1190",
+      "technique_name": "Exploit Public-Facing Application",
+      "description": "Adversaries exploit web application vulnerabilities like SQLi or XSS to compromise remote targets.",
+      "remediation": "Use Web Application Firewalls (WAF), input validation, parameterized queries, and strict CSP headers."
+    },
+    "bad-unknown": {
+      "tactic": "Command and Control",
+      "technique_id": "T1071",
+      "technique_name": "Application Layer Protocol (DNS Tunneling)",
+      "description": "Adversaries communicate using application layer protocols to avoid detection.",
+      "remediation": "Enforce strict DNS query length limits, inspect DNS payload data, and block suspicious external DNS servers."
+    },
+    "attempted-admin": {
+      "tactic": "Privilege Escalation",
+      "technique_id": "T1068",
+      "technique_name": "Exploitation for Privilege Escalation",
+      "description": "Adversaries exploit software vulnerabilities to escalate privileges or execute code remotely.",
+      "remediation": "Apply critical security patches immediately (e.g. MS17-010), disable legacy SMBv1 protocol."
+    },
+    "trojan-activity": {
+      "tactic": "Execution",
+      "technique_id": "T1059",
+      "technique_name": "Command and Scripting Interpreter",
+      "description": "Adversaries execute reverse shells and malicious scripts on compromised hosts.",
+      "remediation": "Isolate host immediately, kill suspicious outbound socket connections, perform incident response forensic analysis."
+    }
+  },
+  "sid_override": {
+    "1000001": {
+      "technique_id": "T1595.001",
+      "technique_name": "Scanning IP Blocks"
+    },
+    "1000007": {
+      "technique_id": "T1110.001",
+      "technique_name": "Password Guessing"
+    },
+    "1000010": {
+      "technique_id": "T1190",
+      "technique_name": "Exploit Public-Facing Application (SQL Injection)"
+    },
+    "1000012": {
+      "technique_id": "T1071.004",
+      "technique_name": "DNS Tunneling"
+    },
+    "1000014": {
+      "technique_id": "T1059.004",
+      "technique_name": "Unix Shell / Reverse Shell"
+    }
+  }
+}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Rules Management - SentinelNIDS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-white mb-0">Suricata Rule Management</h2>
+        <p class="text-secondary mb-0">Manage, validate, enable/disable, and reload Suricata IDS signatures</p>
+    </div>
+    <div class="d-flex gap-2">
+        <button id="btnReloadRules" class="btn btn-outline-warning btn-sm">
+            <i class="fa-solid fa-rotate me-1"></i> Reload Suricata Rules
+        </button>
+        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addRuleModal">
+            <i class="fa-solid fa-plus me-1"></i> Create Custom Rule
+        </button>
+    </div>
+</div>
+
+<!-- Rules Table Card -->
+<div class="card card-glass p-4 mb-4">
+    <div class="table-responsive">
+        <table class="table table-custom table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Status</th>
+                    <th>SID</th>
+                    <th>Action</th>
+                    <th>Proto</th>
+                    <th>Source -> Destination</th>
+                    <th>Message / Signature</th>
+                    <th>Category</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rules %}
+                <tr>
+                    <td>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input rule-toggle-switch" type="checkbox" data-sid="{{ r.sid }}" {% if r.enabled %}checked{% endif %}>
+                        </div>
+                    </td>
+                    <td><code>{{ r.sid }}</code></td>
+                    <td><span class="badge bg-danger">{{ r.action }}</span></td>
+                    <td><span class="badge bg-secondary">{{ r.protocol }}</span></td>
+                    <td><small class="text-white"><code>{{ r.src_ip }}:{{ r.src_port }}</code> -> <code>{{ r.dest_ip }}:{{ r.dest_port }}</code></small></td>
+                    <td class="fw-semibold text-white">{{ r.msg }}</td>
+                    <td><span class="badge bg-dark border border-secondary">{{ r.classtype }}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-danger btn-delete-rule" data-sid="{{ r.sid }}">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal: Add Rule -->
+<div class="modal fade" id="addRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content bg-dark text-white border-secondary">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-plus-circle me-2"></i> Create Suricata Rule</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addRuleForm">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small fw-semibold">ACTION</label>
+                            <select id="ruleAction" class="form-select bg-dark text-white border-secondary">
+                                <option value="alert">alert</option>
+                                <option value="drop">drop</option>
+                                <option value="pass">pass</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small fw-semibold">PROTOCOL</label>
+                            <select id="ruleProto" class="form-select bg-dark text-white border-secondary">
+                                <option value="tcp">tcp</option>
+                                <option value="udp">udp</option>
+                                <option value="icmp">icmp</option>
+                                <option value="http">http</option>
+                                <option value="dns">dns</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small fw-semibold">CATEGORY (CLASSTYPE)</label>
+                            <input type="text" id="ruleClasstype" class="form-control bg-dark text-white border-secondary" value="attempted-recon">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">SOURCE IP</label>
+                            <input type="text" id="ruleSrcIp" class="form-control bg-dark text-white border-secondary" value="$EXTERNAL_NET">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">SOURCE PORT</label>
+                            <input type="text" id="ruleSrcPort" class="form-control bg-dark text-white border-secondary" value="any">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">DESTINATION IP</label>
+                            <input type="text" id="ruleDestIp" class="form-control bg-dark text-white border-secondary" value="$HOME_NET">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">DESTINATION PORT</label>
+                            <input type="text" id="ruleDestPort" class="form-control bg-dark text-white border-secondary" value="any">
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-secondary small fw-semibold">RULE MESSAGE (MSG)</label>
+                            <input type="text" id="ruleMsg" class="form-control bg-dark text-white border-secondary" placeholder="SENTINEL-NIDS Custom Intrusion Probe" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary fw-bold">Save & Apply Rule</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/rules.js') }}"></script>
+{% endblock %}

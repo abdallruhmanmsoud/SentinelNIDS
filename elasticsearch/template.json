@@ -1,0 +1,42 @@
+{
+  "index_patterns": ["sentinelnids-alerts-*"],
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "index.refresh_interval": "5s"
+    },
+    "mappings": {
+      "properties": {
+        "@timestamp": { "type": "date" },
+        "timestamp": { "type": "date" },
+        "event_type": { "type": "keyword" },
+        "src_ip": { "type": "ip" },
+        "src_port": { "type": "integer" },
+        "dest_ip": { "type": "ip" },
+        "dest_port": { "type": "integer" },
+        "proto": { "type": "keyword" },
+        "flow_id": { "type": "long" },
+        "alert": {
+          "properties": {
+            "action": { "type": "keyword" },
+            "gid": { "type": "integer" },
+            "signature_id": { "type": "long" },
+            "rev": { "type": "integer" },
+            "signature": { "type": "text", "fields": { "keyword": { "type": "keyword" } } },
+            "category": { "type": "keyword" },
+            "severity": { "type": "integer" }
+          }
+        },
+        "mitre": {
+          "properties": {
+            "tactic": { "type": "keyword" },
+            "technique_id": { "type": "keyword" },
+            "technique_name": { "type": "keyword" }
+          }
+        },
+        "payload_printable": { "type": "text" }
+      }
+    }
+  }
+}

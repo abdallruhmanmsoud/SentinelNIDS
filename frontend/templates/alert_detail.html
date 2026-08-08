@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Alert Detail - SentinelNIDS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('alerts.list_alerts') }}" class="btn btn-outline-secondary btn-sm mb-2">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Live Alerts
+        </a>
+        <h2 class="fw-bold text-white mb-0">Intrusion Forensic Detail View</h2>
+        <p class="text-secondary mb-0">Flow ID: <code>{{ alert.flow_id }}</code></p>
+    </div>
+    <div>
+        <span class="badge badge-sev-{{ alert.severity }} fs-6 p-2">Severity {{ alert.severity }} Threat</span>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Key Event Parameters Card -->
+    <div class="col-lg-6">
+        <div class="card card-glass p-4 h-100">
+            <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-circle-info me-2"></i> Event Metadata</h5>
+            <table class="table table-dark table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Signature:</td>
+                        <td class="fw-bold text-white">{{ alert.signature }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Signature ID (SID):</td>
+                        <td><code>{{ alert.signature_id }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Category:</td>
+                        <td><span class="badge bg-secondary">{{ alert.category }}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Protocol:</td>
+                        <td><span class="badge bg-primary">{{ alert.proto }}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Source Address:</td>
+                        <td><code class="text-warning fs-6">{{ alert.src_ip }}:{{ alert.src_port }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Destination Address:</td>
+                        <td><code class="text-info fs-6">{{ alert.dest_ip }}:{{ alert.dest_port }}</code></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Timestamp:</td>
+                        <td class="text-white">{{ alert.timestamp }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary fw-semibold">Action Taken:</td>
+                        <td><span class="badge bg-success">{{ alert.action }}</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MITRE ATT&CK Mapping Card -->
+    <div class="col-lg-6">
+        <div class="card card-glass p-4 h-100">
+            <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-crosshairs me-2"></i> MITRE ATT&CK Alignment</h5>
+            <div class="mb-3">
+                <span class="text-secondary small fw-bold d-block mb-1">TACTIC</span>
+                <span class="badge bg-warning bg-opacity-20 text-warning border border-warning fs-6 p-2">{{ alert.mitre.tactic }}</span>
+            </div>
+            <div class="mb-3">
+                <span class="text-secondary small fw-bold d-block mb-1">TECHNIQUE</span>
+                <h6 class="fw-bold text-white mb-0"><code>{{ alert.mitre.technique_id }}</code> - {{ alert.mitre.technique_name }}</h6>
+            </div>
+            <div class="mb-3">
+                <span class="text-secondary small fw-bold d-block mb-1">TECHNIQUE DESCRIPTION</span>
+                <p class="small text-white-50 mb-0">{{ alert.mitre.description }}</p>
+            </div>
+            <div class="p-3 bg-dark rounded border border-warning">
+                <h6 class="fw-bold text-warning mb-1"><i class="fa-solid fa-shield-cat me-2"></i> Recommended Action</h6>
+                <p class="small text-white mb-0">{{ alert.mitre.remediation }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Raw Payload Inspection Card -->
+<div class="card card-glass p-4">
+    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-code me-2 text-primary"></i> Captured Packet Payload</h5>
+    {% if alert.payload %}
+        <pre class="payload-block mb-0">{{ alert.payload }}</pre>
+    {% else %}
+        <p class="text-muted mb-0">No payload buffer captured for this flow.</p>
+    {% endif %}
+</div>
+{% endblock %}

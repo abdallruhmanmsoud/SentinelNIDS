@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SentinelNIDS SOC Platform{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-white mb-0">SOC Executive Overview</h2>
+        <p class="text-secondary mb-0">Real-time network security posture & Suricata intrusion monitoring</p>
+    </div>
+    <div>
+        <button id="btnPauseLive" class="btn btn-outline-warning btn-sm me-2">
+            <i class="fa-solid fa-pause me-1"></i> Live Stream Active
+        </button>
+        <a href="{{ url_for('reports.reports_view') }}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-download me-1"></i> Export Threat Report
+        </a>
+    </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-bold">TOTAL DETECTED ALERTS</span>
+                    <h3 class="fw-bold text-white mb-0 mt-1" id="kpiTotalAlerts">{{ analytics.total_alerts }}</h3>
+                </div>
+                <div class="p-3 bg-primary bg-opacity-10 text-primary rounded-3">
+                    <i class="fa-solid fa-shield-virus fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-bold">CRITICAL SEVERITY 1</span>
+                    <h3 class="fw-bold text-danger mb-0 mt-1" id="kpiHighAlerts">{{ analytics.severity_distribution.get(1, 0) }}</h3>
+                </div>
+                <div class="p-3 bg-danger bg-opacity-10 text-danger rounded-3">
+                    <i class="fa-solid fa-triangle-exclamation fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-bold">MEDIUM SEVERITY 2</span>
+                    <h3 class="fw-bold text-warning mb-0 mt-1" id="kpiMedAlerts">{{ analytics.severity_distribution.get(2, 0) }}</h3>
+                </div>
+                <div class="p-3 bg-warning bg-opacity-10 text-warning rounded-3">
+                    <i class="fa-solid fa-radiation fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-secondary small fw-bold">LOW SEVERITY 3</span>
+                    <h3 class="fw-bold text-info mb-0 mt-1" id="kpiLowAlerts">{{ analytics.severity_distribution.get(3, 0) }}</h3>
+                </div>
+                <div class="p-3 bg-info bg-opacity-10 text-info rounded-3">
+                    <i class="fa-solid fa-circle-info fs-3"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts & Feed Row -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card card-glass p-3 h-100">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-chart-area me-2 text-primary"></i> Real-time Attack Severity Trend</h5>
+            <div style="height: 300px;">
+                <canvas id="dashboardTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-glass p-3 h-100">
+            <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-chart-pie me-2 text-primary"></i> Protocol Breakdown</h5>
+            <div style="height: 300px;">
+                <canvas id="dashboardProtoChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Alerts Live Feed -->
+<div class="card card-glass p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-white mb-0"><i class="fa-solid fa-list-check me-2 text-primary"></i> Live Intrusion Feed</h5>
+        <a href="{{ url_for('alerts.list_alerts') }}" class="btn btn-outline-primary btn-sm">View All Alerts</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-custom table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Sev</th>
+                    <th>Signature</th>
+                    <th>Source IP</th>
+                    <th>Dest IP</th>
+                    <th>Proto</th>
+                    <th>MITRE ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="dashAlertsTbody">
+                {% for a in latest_alerts %}
+                <tr>
+                    <td class="small text-secondary">{{ a.timestamp }}</td>
+                    <td>
+                        <span class="badge badge-sev-{{ a.severity }}">Sev {{ a.severity }}</span>
+                    </td>
+                    <td class="fw-semibold">{{ a.signature }}</td>
+                    <td><code>{{ a.src_ip }}:{{ a.src_port }}</code></td>
+                    <td><code>{{ a.dest_ip }}:{{ a.dest_port }}</code></td>
+                    <td><span class="badge bg-secondary">{{ a.proto }}</span></td>
+                    <td><code>{{ a.mitre.technique_id }}</code></td>
+                    <td>
+                        <a href="{{ url_for('alerts.alert_detail', flow_id=a.flow_id) }}" class="btn btn-sm btn-outline-info">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const analyticsData = {{ analytics | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/analytics.js') }}"></script>
+{% endblock %}

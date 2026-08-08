@@ -1,0 +1,58 @@
+[
+  {
+    "timestamp": "2026-08-01T10:00:00.123+0000",
+    "flow_id": 1029384756102,
+    "in_iface": "eth0",
+    "event_type": "alert",
+    "src_ip": "185.220.101.4",
+    "src_port": 54321,
+    "dest_ip": "192.168.1.10",
+    "dest_port": 22,
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000007,
+      "rev": 1,
+      "signature": "SENTINEL-NIDS SSH Password Brute Force Attack",
+      "category": "suspicious-login",
+      "severity": 1
+    },
+    "payload_printable": "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.1\nUser root auth failed",
+    "mitre": {
+      "tactic": "Credential Access",
+      "technique_id": "T1110.001",
+      "technique_name": "Password Guessing",
+      "description": "Adversaries may use brute force techniques to gain access to valid user accounts.",
+      "remediation": "Enforce strong password policies, account lockout after failed attempts, and multi-factor authentication."
+    }
+  },
+  {
+    "timestamp": "2026-08-01T10:05:12.456+0000",
+    "flow_id": 1029384756103,
+    "in_iface": "eth0",
+    "event_type": "alert",
+    "src_ip": "45.33.32.156",
+    "src_port": 49152,
+    "dest_ip": "192.168.1.10",
+    "dest_port": 80,
+    "proto": "TCP",
+    "alert": {
+      "action": "allowed",
+      "gid": 1,
+      "signature_id": 1000010,
+      "rev": 1,
+      "signature": "SENTINEL-NIDS SQL Injection Web Attack Attempt",
+      "category": "web-application-attack",
+      "severity": 1
+    },
+    "payload_printable": "GET /products.php?id=1' UNION SELECT null,username,password FROM admin_users-- HTTP/1.1",
+    "mitre": {
+      "tactic": "Initial Access",
+      "technique_id": "T1190",
+      "technique_name": "Exploit Public-Facing Application (SQL Injection)",
+      "description": "Adversaries exploit web application vulnerabilities like SQLi or XSS to compromise remote targets.",
+      "remediation": "Use Web Application Firewalls (WAF), input validation, parameterized queries, and strict CSP headers."
+    }
+  }
+]

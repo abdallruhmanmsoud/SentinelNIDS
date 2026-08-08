@@ -1,0 +1,21 @@
+{
+  "app_name": "SentinelNIDS",
+  "version": "1.0.0",
+  "environment": "production",
+  "refresh_interval_ms": 3000,
+  "max_log_lines": 2000,
+  "alert_severity_thresholds": {
+    "high": 1,
+    "medium": 2,
+    "low": 3
+  },
+  "mitre_attack": {
+    "enabled": true,
+    "mapping_file": "rules/mitre_mapping.json"
+  },
+  "suricata": {
+    "log_file": "logs/eve.json",
+    "rules_file": "rules/custom.rules",
+    "interface": "eth0"
+  }
+}

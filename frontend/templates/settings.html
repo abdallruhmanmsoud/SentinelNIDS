@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - SentinelNIDS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-white mb-0">Platform Settings & Integrations</h2>
+        <p class="text-secondary mb-0">Configure Suricata log paths, Elasticsearch cluster endpoints, and threat feeds</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card card-glass p-4">
+            <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-file-code me-2"></i> Suricata IDS Configuration</h5>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">EVE LOG FILE PATH</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="/var/log/suricata/eve.json" readonly>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">CUSTOM RULES PATH</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="/etc/suricata/rules/custom.rules" readonly>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">COMMAND SOCKET</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="/var/run/suricata/suricata-command.socket" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card card-glass p-4">
+            <h5 class="fw-bold text-warning mb-3"><i class="fa-solid fa-database me-2"></i> Elasticsearch & Kibana Connection</h5>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">ELASTICSEARCH HOST</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="http://localhost:9200" readonly>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">ALERT INDEX PATTERN</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="sentinelnids-alerts-*" readonly>
+            </div>
+            <div class="mb-3">
+                <label class="form-label text-secondary small fw-semibold">KIBANA DASHBOARD URL</label>
+                <input type="text" class="form-control bg-dark text-white border-secondary" value="http://localhost:5601" readonly>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

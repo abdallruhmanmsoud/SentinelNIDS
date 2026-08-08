@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}About - SentinelNIDS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-white mb-0">About SentinelNIDS</h2>
+        <p class="text-secondary mb-0">Production Network Intrusion Detection System & SOC Management Platform</p>
+    </div>
+</div>
+
+<div class="card card-glass p-4 mb-4">
+    <h4 class="fw-bold text-primary mb-3">Architecture Overview</h4>
+    <pre class="bg-dark p-3 text-info rounded border border-secondary mb-4">
+[ Network Traffic ]
+       │
+       ▼
+[ Suricata NIDS Engine ] ───> [ logs/eve.json ]
+                                     │
+            ┌────────────────────────┴────────────────────────┐
+            ▼                                                 ▼
+   [ Filebeat Log Shipper ]                          [ Flask Backend API ]
+            │                                                 │
+            ▼                                                 ├─► Alert Engine & Parser
+  [ Elasticsearch Cluster ]                                  ├─► MITRE ATT&CK Mapper
+            │                                                 ├─► Rules Management
+            ▼                                                 ├─► System Health (psutil)
+   [ Kibana Dashboards ]                                     └─► Threat Reports Generator
+                                                                      │
+                                                                      ▼
+                                                           [ Bootstrap 5 UI / SPA ]
+    </pre>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <h5 class="fw-bold text-white mb-2">Technology Stack</h5>
+            <ul class="text-secondary mb-0">
+                <li><strong>IDS Engine:</strong> Suricata Open Source Threat Detection Engine</li>
+                <li><strong>Backend Framework:</strong> Python 3.13+ & Flask Micro-framework</li>
+                <li><strong>Storage & Analytics:</strong> Elasticsearch & Kibana 8.14</li>
+                <li><strong>Log Forwarding:</strong> Filebeat Log Forwarder</li>
+                <li><strong>Frontend:</strong> Bootstrap 5, Chart.js, Vanilla JavaScript</li>
+            </ul>
+        </div>
+        <div class="col-md-6">
+            <h5 class="fw-bold text-white mb-2">License & Open Source</h5>
+            <p class="text-secondary">SentinelNIDS is released under the MIT Open Source License. Built for enterprise Security Operations Center (SOC) environments and incident response teams.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

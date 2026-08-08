@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}System Health - SentinelNIDS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-white mb-0">System Resource & Infrastructure Health</h2>
+        <p class="text-secondary mb-0">Real-time host CPU, RAM, Disk, Network & NIDS Service Status</p>
+    </div>
+    <div>
+        <button id="btnRefreshSystem" class="btn btn-outline-primary btn-sm">
+            <i class="fa-solid fa-arrows-rotate me-1"></i> Poll Metrics
+        </button>
+    </div>
+</div>
+
+<!-- NIDS Component Status Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <span class="text-secondary small fw-bold">FLASK DASHBOARD</span>
+            <div class="d-flex align-items-center justify-content-between mt-2">
+                <h5 class="fw-bold text-white mb-0">SOC Console</h5>
+                <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i> Healthy</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <span class="text-secondary small fw-bold">SURICATA IDS ENGINE</span>
+            <div class="d-flex align-items-center justify-content-between mt-2">
+                <h5 class="fw-bold text-white mb-0">Packet Scanner</h5>
+                <span class="badge {% if metrics.services.suricata == 'running' %}bg-success{% else %}bg-warning{% endif %}">
+                    {{ metrics.services.suricata | upper }}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <span class="text-secondary small fw-bold">ELASTICSEARCH</span>
+            <div class="d-flex align-items-center justify-content-between mt-2">
+                <h5 class="fw-bold text-white mb-0">Log Cluster</h5>
+                <span class="badge {% if metrics.services.elasticsearch == 'connected' %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ metrics.services.elasticsearch | upper }}
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-glass p-3">
+            <span class="text-secondary small fw-bold">FILEBEAT FORWARDER</span>
+            <div class="d-flex align-items-center justify-content-between mt-2">
+                <h5 class="fw-bold text-white mb-0">Log Shipper</h5>
+                <span class="badge {% if metrics.services.filebeat == 'running' %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ metrics.services.filebeat | upper }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hardware Gauges -->
+<div class="row g-4 mb-4">
+    <!-- CPU Usage -->
+    <div class="col-md-4">
+        <div class="card card-glass p-4">
+            <h6 class="fw-bold text-primary mb-3"><i class="fa-solid fa-microchip me-2"></i> Host CPU Utilization</h6>
+            <h2 class="fw-bold text-white mb-2"><span id="cpuVal">{{ metrics.cpu.usage_percent }}</span>%</h2>
+            <div class="progress bg-dark border border-secondary mb-2" style="height: 12px;">
+                <div id="cpuBar" class="progress-bar bg-primary" role="progressbar" style="width: {{ metrics.cpu.usage_percent }}%;"></div>
+            </div>
+            <small class="text-secondary">Cores Detected: {{ metrics.cpu.cores }} Logical Cores</small>
+        </div>
+    </div>
+
+    <!-- RAM Usage -->
+    <div class="col-md-4">
+        <div class="card card-glass p-4">
+            <h6 class="fw-bold text-info mb-3"><i class="fa-solid fa-memory me-2"></i> System Memory (RAM)</h6>
+            <h2 class="fw-bold text-white mb-2"><span id="memVal">{{ metrics.memory.usage_percent }}</span>%</h2>
+            <div class="progress bg-dark border border-secondary mb-2" style="height: 12px;">
+                <div id="memBar" class="progress-bar bg-info" role="progressbar" style="width: {{ metrics.memory.usage_percent }}%;"></div>
+            </div>
+            <small class="text-secondary">Used: {{ metrics.memory.used_mb }} MB / {{ metrics.memory.total_mb }} MB</small>
+        </div>
+    </div>
+
+    <!-- Disk Usage -->
+    <div class="col-md-4">
+        <div class="card card-glass p-4">
+            <h6 class="fw-bold text-warning mb-3"><i class="fa-solid fa-hard-drive me-2"></i> Root Disk Storage</h6>
+            <h2 class="fw-bold text-white mb-2"><span id="diskVal">{{ metrics.disk.usage_percent }}</span>%</h2>
+            <div class="progress bg-dark border border-secondary mb-2" style="height: 12px;">
+                <div id="diskBar" class="progress-bar bg-warning" role="progressbar" style="width: {{ metrics.disk.usage_percent }}%;"></div>
+            </div>
+            <small class="text-secondary">Free: {{ metrics.disk.free_gb }} GB / {{ metrics.disk.total_gb }} GB</small>
+        </div>
+    </div>
+</div>
+
+<!-- Network Telemetry -->
+<div class="card card-glass p-4">
+    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-network-wired me-2 text-primary"></i> Host Network Adapter Telemetry</h5>
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <span class="text-secondary small fw-bold">TOTAL DATA RECEIVED</span>
+                <h4 class="fw-bold text-success mt-1 mb-0">{{ metrics.network.bytes_recv_mb }} MB</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <span class="text-secondary small fw-bold">TOTAL DATA TRANSMITTED</span>
+                <h4 class="fw-bold text-primary mt-1 mb-0">{{ metrics.network.bytes_sent_mb }} MB</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <span class="text-secondary small fw-bold">PACKETS RECEIVED</span>
+                <h4 class="fw-bold text-white mt-1 mb-0">{{ metrics.network.packets_recv }}</h4>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="p-3 bg-dark rounded border border-secondary">
+                <span class="text-secondary small fw-bold">PACKETS SENT</span>
+                <h4 class="fw-bold text-white mt-1 mb-0">{{ metrics.network.packets_sent }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/system.js') }}"></script>
+{% endblock %}

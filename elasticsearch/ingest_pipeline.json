@@ -1,0 +1,31 @@
+{
+  "description": "SentinelNIDS Alert Ingestion and GeoIP Enrichment Pipeline",
+  "processors": [
+    {
+      "set": {
+        "field": "@timestamp",
+        "value": "{{_ingest.timestamp}}"
+      }
+    },
+    {
+      "lowercase": {
+        "field": "proto",
+        "ignore_missing": true
+      }
+    },
+    {
+      "geoip": {
+        "field": "src_ip",
+        "target_field": "src_geo",
+        "ignore_missing": true
+      }
+    },
+    {
+      "geoip": {
+        "field": "dest_ip",
+        "target_field": "dest_geo",
+        "ignore_missing": true
+      }
+    }
+  ]
+}
